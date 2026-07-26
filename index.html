@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoreFlow — Candidate Screening</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --bg: #12141b;
+    --bg-panel: #191c25;
+    --bg-panel-2: #1f232d;
+    --line: #2b303c;
+    --ink: #eceef2;
+    --ink-dim: #8a90a0;
+    --accent: #c9a13b;
+    --accent-soft: #4a3f22;
+    --ok: #6fcf97;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap{ max-width: 680px; margin: 0 auto; padding: 56px 20px 90px; }
+
+  .topbar{ display:flex; justify-content:flex-end; margin-bottom: 8px; }
+  .lang-toggle{
+    display:flex; border: 1px solid var(--line); border-radius: 6px; overflow:hidden;
+    font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  }
+  .lang-toggle button{
+    all: unset; cursor:pointer; padding: 7px 14px;
+    color: var(--ink-dim); background: var(--bg-panel);
+    margin:0; width:auto; font-weight:500;
+  }
+  .lang-toggle button.active{ background: var(--accent); color:#1a1206; }
+
+  .eyebrow{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 20px;
+  }
+  .eyebrow::before{
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(30px, 5.2vw, 42px);
+    line-height: 1.12;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .sub{
+    color: var(--ink-dim);
+    font-size: 15.5px;
+    max-width: 56ch;
+    margin: 0 0 8px;
+  }
+  .sub.small{ font-size: 13px; margin-bottom: 44px; }
+
+  .panel{
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 30px;
+    margin-bottom: 22px;
+  }
+  .panel h2{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0 0 6px;
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .panel h2 .n{
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .panel .hint{ color: var(--ink-dim); font-size: 13px; margin: 0 0 18px; }
+  .panel ul{ margin: 0; padding-left: 18px; }
+  .panel li{ color: var(--ink-dim); font-size: 14px; margin: 0 0 8px; }
+  .panel .deadline{
+    display: inline-block;
+    margin-top: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    border: 1px solid var(--accent-soft);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  label{
+    display:block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin: 20px 0 3px;
+  }
+  label:first-of-type{ margin-top: 0; }
+  label .req{ color: var(--accent); }
+  .field-hint{ font-size: 12px; color: var(--ink-dim); margin: 0 0 7px; }
+  input, textarea, select{
+    width: 100%;
+    background: #0e1015;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 11px 13px;
+    transition: border-color .15s ease;
+  }
+  input:focus, textarea:focus, select:focus{
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea{ resize: vertical; min-height: 80px; }
+  select{ appearance: none; cursor: pointer; }
+
+  .radio-group{ display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+  .radio-opt{
+    display:flex; align-items:flex-start; gap:10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .radio-opt:hover{ border-color: #3a4150; }
+  .radio-opt.selected{ border-color: var(--accent); background: var(--bg-panel-2); }
+  .radio-opt input{ width:auto; margin-top:2px; accent-color: var(--accent); }
+  .radio-opt span{ font-size: 14px; }
+
+  button.submit-btn{
+    margin-top: 28px;
+    width: 100%;
+    background: var(--accent);
+    color: #1a1206;
+    border: none;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 15px;
+    cursor: pointer;
+    transition: opacity .15s ease;
+  }
+  button.submit-btn:hover{ opacity: 0.88; }
+  button.submit-btn:disabled{ opacity: 0.5; cursor: not-allowed; }
+
+  .success{ display:none; text-align:center; padding: 70px 20px; }
+  .success.show{ display:block; }
+  .success .mark{
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 1px solid var(--ok); color: var(--ok);
+    display:flex; align-items:center; justify-content:center;
+    margin: 0 auto 20px; font-size: 20px;
+  }
+  .success h2{ font-family:'Fraunces', serif; font-size: 22px; margin: 0 0 10px; }
+  .success p{ color: var(--ink-dim); font-size: 14px; }
+
+  #formView.hide{ display:none; }
+
+  .foot{
+    margin-top: 44px; color: var(--ink-dim);
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    text-align: center; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+
+  .admin-item{
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px; margin-bottom: 14px; background: var(--bg-panel);
+  }
+  .admin-item .row{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+  .admin-item .name{ font-family:'Fraunces', serif; font-weight:600; font-size: 17px; color: var(--ink); }
+  .admin-item .ts{ color: var(--ink-dim); font-size: 12px; font-family:'IBM Plex Mono', monospace; }
+  .admin-item .label{ color: var(--accent); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-top:12px; font-family:'IBM Plex Mono', monospace; }
+  .admin-item .val{ color: var(--ink); font-size: 13.5px; word-break: break-word; white-space: pre-wrap; margin-top:3px; }
+  .admin-item a{ color: var(--accent); }
+  .admin-photo{ width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .empty{ color: var(--ink-dim); text-align:center; padding: 40px 0; font-family:'IBM Plex Mono', monospace; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="formView">
+    <div class="topbar">
+      <div class="lang-toggle">
+        <button id="btnUA" onclick="setLang('ua')" class="active">UA</button>
+        <button id="btnEN" onclick="setLang('en')">EN</button>
+      </div>
+    </div>
+
+    <div class="eyebrow">CoreFlow · <span data-t="eyebrow">Відбір кандидатів</span></div>
+    <h1 data-t="h1">Перш ніж почати — короткий відбір</h1>
+    <p class="sub" data-t="sub1">П'ять коротких запитань і одне невелике практичне завдання. Це не формальність — так ми обидва швидко розуміємо, чи варто продовжувати розмову.</p>
+    <p class="sub small" data-t="sub2">Займе 5–7 хвилин. Тестове завдання — окремо, після відбору.</p>
+
+    <div class="panel">
+      <h2><span class="n">01</span> <span data-t="p1_title">Портфоліо та фото</span></h2>
+      <p class="hint" data-t="p1_hint">Ми завжди починаємо саме з цього — не з резюме. Немає портфоліо чи прикладів — обговорювати далі рано.</p>
+
+      <label data-t="p1_label1">Посилання на портфоліо або приклади робіт <span class="req">*</span></label>
+      <div class="field-hint" data-t="p1_hint1">GitHub, Behance, n8n-шаблони, посилання на завершені проєкти — що завгодно, що реально показує вашу роботу</div>
+      <input type="text" id="q_portfolio" placeholder="https://...">
+
+      <label data-t="p1_label2">Посилання на фото (необов'язково)</label>
+      <div class="field-hint" data-t="p1_hint2">Просте фото профілю — так простіше запам'ятати, з ким спілкуєшся</div>
+      <input type="text" id="q_photo" placeholder="https://...">
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">02</span> <span data-t="p2_title">Інструменти</span></h2>
+      <label data-t="p2_label">З чим із цього ви реально працювали, а не просто пробували? <span class="req">*</span></label>
+      <div class="radio-group" id="toolsGroup">
+        <label class="radio-opt"><input type="radio" name="tools" value="n8n"><span data-t="opt_n8n">n8n — основний інструмент</span></label>
+        <label class="radio-opt"><input type="radio" name="tools" value="make"><span data-t="opt_make">Make.com — основний інструмент</span></label>
+        <label class="radio-opt"><input type="radio" name="tools" value="both"><span data-t="opt_both">І те, і те приблизно порівну</span></label>
+        <label class="radio-opt"><input type="radio" name="tools" value="code"><span data-t="opt_code">Здебільшого свій код (Python тощо), no-code — за потреби</span></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">03</span> <span data-t="p3_title">Розбір кейсу</span></h2>
+      <p class="hint" data-t="p3_hint">Так у тестах зазвичай перевіряють не знання синтаксису, а хід думки.</p>
+      <label data-t="p3_label">Автоматизація клієнта впала о 3 ночі — заявки з сайту перестали доходити в CRM. Що ви робите в першу чергу і чому? <span class="req">*</span></label>
+      <textarea id="q_case" data-t-placeholder="p3_ph" placeholder="2-4 речення"></textarea>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">04</span> <span data-t="p4_title">Зайнятість і ставка</span></h2>
+      <label data-t="p4_label1">Скільки годин на тиждень реально готові приділяти зараз? <span class="req">*</span></label>
+      <select id="q_hours">
+        <option value="" data-t="opt_choose">Оберіть</option>
+        <option value="<10" data-t="opt_h1">Менше 10 годин</option>
+        <option value="10-20" data-t="opt_h2">10–20 годин</option>
+        <option value="20-30" data-t="opt_h3">20–30 годин</option>
+        <option value="30+" data-t="opt_h4">30+ годин / повна зайнятість</option>
+      </select>
+
+      <label data-t="p4_label2">Очікування щодо ставки ($/год або за проєкт)</label>
+      <div class="field-hint" data-t="p4_hint">Орієнтир, не фінальна цифра — обговоримо окремо</div>
+      <input type="text" id="q_rate" data-t-placeholder="p4_ph" placeholder="Наприклад: 8-12$/год">
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">05</span> <span data-t="p5_title">Контакт</span></h2>
+      <label data-t="p5_label1">Ім'я <span class="req">*</span></label>
+      <input type="text" id="q_name">
+
+      <label data-t="p5_label2">Telegram або email для зв'язку <span class="req">*</span></label>
+      <input type="text" id="q_contact">
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitEntry()" data-t="submit_btn">Надіслати відбір</button>
+
+    <div class="foot">CoreFlow Studio — automation & AI workflows</div>
+  </div>
+
+  <div class="success" id="successView">
+    <div class="mark">✓</div>
+    <h2 data-t="success_title">Відбір отримано</h2>
+    <p data-t="success_text">Якщо все збігається — надішлемо практичне тестове завдання протягом 1–2 днів на вказаний контакт.</p>
+  </div>
+
+  <div id="adminView" style="display:none;">
+    <div class="eyebrow">CoreFlow · Панель перевірки</div>
+    <h1>Відгуки кандидатів</h1>
+    <p class="sub" id="adminCount">Завантаження...</p>
+    <div id="adminList"></div>
+  </div>
+
+</div>
+
+<script>
+  const translations = {
+    ua: {
+      eyebrow: "Відбір кандидатів",
+      h1: "Перш ніж почати — короткий відбір",
+      sub1: "П'ять коротких запитань і одне невелике практичне завдання. Це не формальність — так ми обидва швидко розуміємо, чи варто продовжувати розмову.",
+      sub2: "Займе 5–7 хвилин. Тестове завдання — окремо, після відбору.",
+      p1_title: "Портфоліо та фото",
+      p1_hint: "Ми завжди починаємо саме з цього — не з резюме. Немає портфоліо чи прикладів — обговорювати далі рано.",
+      p1_label1: 'Посилання на портфоліо або приклади робіт <span class="req">*</span>',
+      p1_hint1: "GitHub, Behance, n8n-шаблони, посилання на завершені проєкти — що завгодно, що реально показує вашу роботу",
+      p1_label2: "Посилання на фото (необов'язково)",
+      p1_hint2: "Просте фото профілю — так простіше запам'ятати, з ким спілкуєшся",
+      p2_title: "Інструменти",
+      p2_label: 'З чим із цього ви реально працювали, а не просто пробували? <span class="req">*</span>',
+      opt_n8n: "n8n — основний інструмент",
+      opt_make: "Make.com — основний інструмент",
+      opt_both: "І те, і те приблизно порівну",
+      opt_code: "Здебільшого свій код (Python тощо), no-code — за потреби",
+      p3_title: "Розбір кейсу",
+      p3_hint: "Так у тестах зазвичай перевіряють не знання синтаксису, а хід думки.",
+      p3_label: 'Автоматизація клієнта впала о 3 ночі — заявки з сайту перестали доходити в CRM. Що ви робите в першу чергу і чому? <span class="req">*</span>',
+      p3_ph: "2-4 речення",
+      p4_title: "Зайнятість і ставка",
+      p4_label1: 'Скільки годин на тиждень реально готові приділяти зараз? <span class="req">*</span>',
+      opt_choose: "Оберіть",
+      opt_h1: "Менше 10 годин",
+      opt_h2: "10–20 годин",
+      opt_h3: "20–30 годин",
+      opt_h4: "30+ годин / повна зайнятість",
+      p4_label2: "Очікування щодо ставки ($/год або за проєкт)",
+      p4_hint: "Орієнтир, не фінальна цифра — обговоримо окремо",
+      p4_ph: "Наприклад: 8-12$/год",
+      p5_title: "Контакт",
+      p5_label1: 'Ім\'я <span class="req">*</span>',
+      p5_label2: 'Telegram або email для зв\'язку <span class="req">*</span>',
+      submit_btn: "Надіслати відбір",
+      success_title: "Відбір отримано",
+      success_text: "Якщо все збігається — надішлемо практичне тестове завдання протягом 1–2 днів на вказаний контакт.",
+      alert_missing: "Заповніть усі поля з *, включно з портфоліо — без нього відбір не розглядається.",
+      alert_fail: "Не вдалося надіслати, спробуйте ще раз.",
+      sending: "Надсилання..."
+    },
+    en: {
+      eyebrow: "Candidate Screening",
+      h1: "Before we start — a short screening",
+      sub1: "Five short questions and one small practical task. This isn't a formality — it's how we both quickly see whether it's worth continuing the conversation.",
+      sub2: "Takes 5–7 minutes. The test task comes separately, after screening.",
+      p1_title: "Portfolio & photo",
+      p1_hint: "We always start here — not with a CV. No portfolio or examples means it's too early to go further.",
+      p1_label1: 'Link to your portfolio or work samples <span class="req">*</span>',
+      p1_hint1: "GitHub, Behance, n8n templates, links to finished projects — anything that actually shows your work",
+      p1_label2: "Photo link (optional)",
+      p1_hint2: "A simple profile photo — makes it easier to remember who we're talking to",
+      p2_title: "Tools",
+      p2_label: 'Which of these have you actually worked with, not just tried? <span class="req">*</span>',
+      opt_n8n: "n8n — primary tool",
+      opt_make: "Make.com — primary tool",
+      opt_both: "Both, roughly equally",
+      opt_code: "Mostly custom code (Python etc.), no-code as needed",
+      p3_title: "Case walkthrough",
+      p3_hint: "This is how technical interviews usually test thinking, not syntax knowledge.",
+      p3_label: 'A client\'s automation broke at 3am — form submissions stopped reaching the CRM. What do you do first, and why? <span class="req">*</span>',
+      p3_ph: "2-4 sentences",
+      p4_title: "Availability & rate",
+      p4_label1: 'How many hours per week can you realistically commit right now? <span class="req">*</span>',
+      opt_choose: "Choose",
+      opt_h1: "Under 10 hours",
+      opt_h2: "10–20 hours",
+      opt_h3: "20–30 hours",
+      opt_h4: "30+ hours / full-time",
+      p4_label2: "Rate expectations ($/hour or per project)",
+      p4_hint: "A rough guide, not final — we'll discuss separately",
+      p4_ph: "E.g.: $8-12/hour",
+      p5_title: "Contact",
+      p5_label1: 'Name <span class="req">*</span>',
+      p5_label2: 'Telegram or email to reach you <span class="req">*</span>',
+      submit_btn: "Submit screening",
+      success_title: "Screening received",
+      success_text: "If it's a fit, we'll send a practical test task within 1–2 days to the contact you provided.",
+      alert_missing: "Please fill in all fields marked with *, including your portfolio — without it, screenings aren't reviewed.",
+      alert_fail: "Couldn't submit, please try again.",
+      sending: "Sending..."
+    }
+  };
+
+  let currentLang = 'ua';
+
+  function setLang(lang){
+    currentLang = lang;
+    document.getElementById('btnUA').classList.toggle('active', lang === 'ua');
+    document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+    document.querySelectorAll('[data-t]').forEach(el => {
+      const key = el.getAttribute('data-t');
+      if(translations[lang][key] !== undefined){
+        el.innerHTML = translations[lang][key];
+      }
+    });
+    document.querySelectorAll('[data-t-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-t-placeholder');
+      if(translations[lang][key] !== undefined){
+        el.setAttribute('placeholder', translations[lang][key]);
+      }
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const isAdmin = params.get('admin') === '1';
+
+  document.querySelectorAll('.radio-opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const name = opt.querySelector('input').name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(i => i.closest('.radio-opt').classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+
+  async function submitEntry(){
+    const t = translations[currentLang];
+    const name = document.getElementById('q_name').value.trim();
+    const contact = document.getElementById('q_contact').value.trim();
+    const portfolio = document.getElementById('q_portfolio').value.trim();
+    const photo = document.getElementById('q_photo').value.trim();
+    const toolsEl = document.querySelector('input[name="tools"]:checked');
+    const tools = toolsEl ? toolsEl.value : '';
+    const caseAnswer = document.getElementById('q_case').value.trim();
+    const hours = document.getElementById('q_hours').value;
+    const rate = document.getElementById('q_rate').value.trim();
+
+    if(!name || !contact || !portfolio || !tools || !caseAnswer || !hours){
+      alert(t.alert_missing);
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = t.sending;
+
+    const entry = {
+      name, contact, portfolio, photo, tools, caseAnswer, hours, rate,
+      lang: currentLang,
+      submittedAt: new Date().toISOString()
+    };
+    const key = 'screening:' + Date.now() + ':' + Math.random().toString(36).slice(2,8);
+
+    try{
+      const result = await window.storage.set(key, JSON.stringify(entry), true);
+      if(!result){ throw new Error('empty result'); }
+      document.getElementById('formView').classList.add('hide');
+      document.getElementById('successView').classList.add('show');
+    }catch(e){
+      alert(t.alert_fail);
+      btn.disabled = false;
+      btn.textContent = t.submit_btn;
+    }
+  }
+
+  const toolLabels = {n8n:'n8n', make:'Make.com', both:'n8n + Make.com', code:'Свій код (Python тощо)'};
+  const hoursLabels = {'<10':'< 10 г/тиж', '10-20':'10–20 г/тиж', '20-30':'20–30 г/тиж', '30+':'30+ г/тиж'};
+
+  async function loadAdmin(){
+    document.getElementById('formView').style.display = 'none';
+    document.getElementById('adminView').style.display = 'block';
+
+    try{
+      const list = await window.storage.list('screening:', true);
+      const keys = (list && list.keys) ? list.keys : [];
+      document.getElementById('adminCount').textContent = keys.length + ' відгук(ів) отримано';
+
+      if(keys.length === 0){
+        document.getElementById('adminList').innerHTML = '<div class="empty">Поки ніхто не пройшов відбір.</div>';
+        return;
+      }
+
+      const entries = [];
+      for(const k of keys){
+        try{
+          const r = await window.storage.get(k, true);
+          if(r && r.value){ entries.push(JSON.parse(r.value)); }
+        }catch(e){ /* skip */ }
+      }
+      entries.sort((a,b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+
+      const html = entries.map(e => `
+        <div class="admin-item">
+          <div class="row">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${e.photo ? `<img class="admin-photo" src="${escapeHtml(e.photo)}" onerror="this.style.display='none'">` : ''}
+              <span class="name">${escapeHtml(e.name || '—')}</span>
+            </div>
+            <span class="ts">${new Date(e.submittedAt).toLocaleString('uk-UA')}</span>
+          </div>
+          <div class="val">${escapeHtml(e.contact || '—')}</div>
+          <div class="label">Портфоліо</div>
+          <div class="val"><a href="${escapeHtml(e.portfolio)}" target="_blank">${escapeHtml(e.portfolio || '—')}</a></div>
+          <div class="label">Інструменти</div>
+          <div class="val">${escapeHtml(toolLabels[e.tools] || e.tools || '—')}</div>
+          <div class="label">Зайнятість / ставка</div>
+          <div class="val">${escapeHtml(hoursLabels[e.hours] || e.hours || '—')}${e.rate ? ' · ' + escapeHtml(e.rate) : ''}</div>
+          <div class="label">Розбір кейсу</div>
+          <div class="val">${escapeHtml(e.caseAnswer || '—')}</div>
+        </div>
+      `).join('');
+      document.getElementById('adminList').innerHTML = html;
+    }catch(e){
+      document.getElementById('adminList').innerHTML = '<div class="empty">Помилка завантаження відгуків.</div>';
+    }
+  }
+
+  function escapeHtml(str){
+    if(!str) return '';
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  if(isAdmin){ loadAdmin(); }
+</script>
+</body>
+</html>
